@@ -1,0 +1,219 @@
+// Full React Currency Converter App (Single-file example for simplicity)
+// You can split this into multiple files as needed
+
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+
+declare global {
+  namespace JSX {
+    interface IntrinsicElements {
+      [elemName: string]: any;
+    }
+  }
+}
+
+const API_KEY = "3ed2868f45510ee4468f4209";
+const BASE_URL = "https://api.exchangerate-api.com/v4/latest"; // replace with your preferred API
+
+// Currency to Country Code Mapping for Flag Display
+const CURRENCY_TO_COUNTRY: Record<string, string> = {
+  AED: "ae", AFN: "af", ALL: "al", AMD: "am", ANG: "bq", AOA: "ao", ARS: "ar",
+  AUD: "au", AWG: "aw", AZN: "az", BAM: "ba", BBD: "bb", BDT: "bd", BGN: "bg",
+  BHD: "bh", BIF: "bi", BMD: "bm", BND: "bn", BOB: "bo", BRL: "br", BSD: "bs",
+  BTC: "us", BTN: "bt", BWP: "bw", BYN: "by", BZD: "bz", CAD: "ca", CDF: "cd",
+  CHE: "ch", CHF: "ch", CHW: "ch", CLF: "cl", CLP: "cl", CNH: "cn", CNY: "cn",
+  COP: "co", COU: "co", CRC: "cr", CUC: "cu", CUP: "cu", CVE: "cv", CZK: "cz",
+  DJF: "dj", DKK: "dk", DOP: "do", DZD: "dz", EGP: "eg", ERN: "er", ETB: "et",
+  EUR: "eu", FJD: "fj", FKP: "fk", GBP: "gb", GEL: "ge", GGP: "gg", GHS: "gh",
+  GIP: "gi", GMD: "gm", GNF: "gn", GTQ: "gt", GYD: "gy", HKD: "hk", HNL: "hn",
+  HRK: "hr", HTG: "ht", HUF: "hu", IDR: "id", ILS: "il", IMP: "im", INR: "in",
+  IQD: "iq", IRR: "ir", ISK: "is", JEP: "je", JMD: "jm", JOD: "jo", JPY: "jp",
+  KES: "ke", KGS: "kg", KHR: "kh", KMF: "km", KPW: "kp", KRW: "kr", KWD: "kw",
+  KYD: "ky", KZT: "kz", LAK: "la", LBP: "lb", LKR: "lk", LRD: "lr", LSL: "ls",
+  LYD: "ly", MAD: "ma", MDL: "md", MGA: "mg", MKD: "mk", MMK: "mm", MNT: "mn",
+  MOP: "mo", MRU: "mr", MUR: "mu", MVR: "mv", MWK: "mw", MXN: "mx", MXV: "mx",
+  MYR: "my", MZN: "mz", NAD: "na", NGN: "ng", NIO: "ni", NOK: "no", NPR: "np",
+  NZD: "nz", OMR: "om", PAB: "pa", PEN: "pe", PGK: "pg", PHP: "ph", PKR: "pk",
+  PLN: "pl", PYG: "py", QAR: "qa", RON: "ro", RSD: "rs", RUB: "ru", RWF: "rw",
+  SAR: "sa", SBD: "sb", SCR: "sc", SDG: "sd", SEK: "se", SGD: "sg", SHP: "sh",
+  SLL: "sl", SOS: "so", SRD: "sr", SSP: "ss", STN: "st", SYP: "sy", SZL: "sz",
+  THB: "th", TJS: "tj", TMT: "tm", TND: "tn", TOP: "to", TRY: "tr", TTD: "tt",
+  TVD: "tv", TWD: "tw", TZS: "tz", UAH: "ua", UGX: "ug", USD: "us", USN: "us",
+  UYI: "uy", UYU: "uy", UZS: "uz", VEF: "ve", VES: "ve", VND: "vn", VUV: "vu",
+  WST: "ws", XAF: "cm", XAG: "us", XAU: "us", XBA: "us", XBB: "us", XBC: "us",
+  XBD: "us", XCD: "ag", XDR: "us", XOF: "bf", XPD: "us", XPF: "pf", XPT: "us",
+  XSU: "us", XTS: "us", XUA: "us", XXX: "us", YER: "ye", ZAR: "za", ZMW: "zm",
+  ZWL: "zw", PHP: "ph"
+};
+
+const getFlagUrl = (currencyCode: string): string => {
+  const countryCode = CURRENCY_TO_COUNTRY[currencyCode] || "us";
+  return `https://flagcdn.com/w80/${countryCode}.png`;
+};
+
+export default function App() {
+  const [amount, setAmount] = useState(1);
+  const [from, setFrom] = useState("USD");
+  const [to, setTo] = useState("PHP");
+  const [rates, setRates] = useState({});
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [lastUpdated, setLastUpdated] = useState(null);
+
+  // Fetch rates
+  const fetchRates = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const res = await axios.get(`${BASE_URL}/${from}?apikey=${API_KEY}`);
+      setRates(res.data.rates);
+      setLastUpdated(new Date().toLocaleTimeString());
+    } catch (err) {
+      setError("Failed to fetch exchange rates. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Convert currency
+  useEffect(() => {
+    if (rates[to]) {
+      setResult((amount * rates[to]).toFixed(2));
+    }
+  }, [rates, amount, to]);
+
+  // Fetch on load + polling for real-time board
+  useEffect(() => {
+    fetchRates();
+    const interval = setInterval(fetchRates, 10000); // refresh every 10s
+    return () => clearInterval(interval);
+  }, [from]);
+
+  const handleSwap = () => {
+    setFrom(to);
+    setTo(from);
+  };
+
+  const currencyOptions = Object.keys(rates);
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+      {/* Main Converter Card */}
+      <div className="converter-card">
+        <h1 className="converter-title">💱 Currency Converter</h1>
+
+        {/* Amount Input */}
+        <input
+          type="number"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          className="amount-input"
+          placeholder="Enter amount"
+          min="0"
+          step="0.01"
+        />
+
+        {/* From / To Selectors */}
+        <div style={{ display: 'flex', gap: '12px', marginBottom: '24px', marginTop: '20px', alignItems: 'center' }}>
+          <select value={from} onChange={(e) => setFrom(e.target.value)} className="currency-selector" style={{ flex: 1 }}>
+            {currencyOptions.map((cur) => (
+              <option key={cur}>{cur}</option>
+            ))}
+          </select>
+
+          <button onClick={handleSwap} className="swap-button" title="Swap currencies">⇄</button>
+
+          <select value={to} onChange={(e) => setTo(e.target.value)} className="currency-selector" style={{ flex: 1 }}>
+            {currencyOptions.map((cur) => (
+              <option key={cur}>{cur}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Loading Indicator */}
+        {loading && <div className="loading-spinner">⏳ Loading rates...</div>}
+
+        {/* Error Message */}
+        {error && <div className="error-message">⚠️ {error}</div>}
+
+        {/* Conversion Result */}
+        {result && !loading && (
+          <div className="result-text">
+            <span>{amount} <strong>{from}</strong></span>
+            <span style={{ display: 'block', margin: '8px 0', fontSize: '20px' }}>→</span>
+            <span className="result-value">{result} {to}</span>
+          </div>
+        )}
+
+        {/* Last Updated */}
+        {lastUpdated && (
+          <p className="timestamp">🕐 Last updated: {lastUpdated}</p>
+        )}
+      </div>
+
+      {/* Live Exchange Board */}
+      <div className="exchange-board-card">
+        <h2 className="board-title">📊 Live Exchange Rates ({from})</h2>
+        <div className="exchange-grid">
+          {Object.entries(rates)
+            .slice(0, 6)
+            .map(([currency, value]) => (
+              <div key={currency} className="rate-item">
+                <img 
+                  src={getFlagUrl(currency)} 
+                  alt={currency} 
+                  style={{ width: '40px', height: '30px', borderRadius: '4px', marginBottom: '8px', objectFit: 'cover' }}
+                />
+                <p className="rate-currency">{from}/{currency}</p>
+                <p className="rate-value">{value}</p>
+              </div>
+            ))}
+        </div>
+      </div>
+
+      {/* Currency Directory Table */}
+      <div className="exchange-board-card" style={{ marginTop: '30px', maxWidth: '600px' }}>
+        <h2 className="board-title">🌍 Currency Directory</h2>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ borderBottom: '2px solid #667eea', backgroundColor: '#f5f7fa' }}>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '600', color: '#333' }}>Country</th>
+                <th style={{ padding: '12px', textAlign: 'center', fontWeight: '600', color: '#333' }}>Flag</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '600', color: '#333' }}>Currency Code</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(rates).map(([currency], index) => (
+                <tr 
+                  key={currency} 
+                  style={{ 
+                    borderBottom: '1px solid #f0f0f0',
+                    backgroundColor: index % 2 === 0 ? '#ffffff' : '#f9f9f9',
+                    transition: 'background-color 0.2s ease'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f0f3ff'}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? '#ffffff' : '#f9f9f9'}
+                >
+                  <td style={{ padding: '12px', color: '#555' }}>
+                    {new Intl.DisplayNames(['en'], { type: 'region' }).of(CURRENCY_TO_COUNTRY[currency]?.toUpperCase() || 'XZ') || 'Unknown'}
+                  </td>
+                  <td style={{ padding: '12px', textAlign: 'center' }}>
+                    <img 
+                      src={getFlagUrl(currency)} 
+                      alt={currency} 
+                      style={{ width: '50px', height: '35px', borderRadius: '4px', objectFit: 'cover', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}
+                    />
+                  </td>
+                  <td style={{ padding: '12px', fontWeight: '600', color: '#667eea' }}>{currency}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

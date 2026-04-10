@@ -1,38 +1,279 @@
 .App {
-  text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Card Styling */
+.converter-card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  padding: 40px 30px;
+  max-width: 500px;
+  margin: 0 auto;
+  animation: slideInDown 0.6s ease-out;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.converter-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 25px 70px rgba(102, 126, 234, 0.3);
+}
+
+.exchange-board-card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+  padding: 30px;
+  max-width: 500px;
+  margin: 30px auto 0;
+  animation: slideInUp 0.6s ease-out;
+}
+
+/* Title Styling */
+.converter-title {
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 30px;
+  letter-spacing: -0.5px;
+}
+
+.board-title {
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+/* Input Styling */
+.amount-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid #f0f0f0;
+  border-radius: 12px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  background-color: #f9f9f9;
+  font-weight: 500;
+}
+
+.amount-input:focus {
+  outline: none;
+  border-color: #667eea;
+  background-color: white;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+/* Selector Styling */
+.currency-selector {
+  padding: 12px 14px;
+  border: 2px solid #f0f0f0;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  background-color: #f9f9f9;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23667eea' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+.currency-selector:hover {
+  border-color: #667eea;
+}
+
+.currency-selector:focus {
+  outline: none;
+  border-color: #667eea;
+  background-color: white;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+/* Swap Button */
+.swap-button {
+  padding: 12px 15px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
 }
 
-.App-link {
-  color: #61dafb;
+.swap-button:hover {
+  transform: rotate(180deg) scale(1.05);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
 }
 
-@keyframes App-logo-spin {
+.swap-button:active {
+  transform: rotate(180deg) scale(0.98);
+}
+
+/* Results */
+.result-text {
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  margin-top: 24px;
+  padding: 20px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #f0f3ff 100%);
+  border-radius: 12px;
+  color: #333;
+  letter-spacing: -0.3px;
+}
+
+.result-value {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 800;
+}
+
+/* Status Messages */
+.loading-spinner {
+  text-align: center;
+  padding: 20px;
+  color: #667eea;
+  font-weight: 600;
+  font-size: 16px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.error-message {
+  padding: 12px 16px;
+  background-color: #fee;
+  border-left: 4px solid #f44;
+  border-radius: 8px;
+  color: #c33;
+  font-weight: 500;
+  text-align: center;
+  margin-top: 12px;
+  animation: shake 0.4s ease-in-out;
+}
+
+.timestamp {
+  font-size: 12px;
+  color: #999;
+  text-align: center;
+  margin-top: 16px;
+  font-weight: 500;
+}
+
+/* Exchange Board Grid */
+.exchange-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.rate-item {
+  padding: 16px;
+  border: 2px solid #f0f0f0;
+  border-radius: 12px;
+  text-align: center;
+  background: linear-gradient(135deg, #f9f9f9 0%, #f5f5f5 100%);
+  transition: all 0.3s ease;
+  cursor: default;
+}
+
+.rate-item:hover {
+  border-color: #667eea;
+  background: linear-gradient(135deg, #f0f3ff 0%, #f5f7fa 100%);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+}
+
+.rate-currency {
+  font-weight: 700;
+  color: #333;
+  font-size: 14px;
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+}
+
+.rate-value {
+  font-weight: 600;
+  color: #667eea;
+  font-size: 16px;
+}
+
+/* Animations */
+@keyframes slideInDown {
   from {
-    transform: rotate(0deg);
+    opacity: 0;
+    transform: translateY(-30px);
   }
   to {
-    transform: rotate(360deg);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+  .converter-card {
+    padding: 25px 15px;
+  }
+
+  .converter-title {
+    font-size: 26px;
+  }
+
+  .exchange-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rate-item {
+    padding: 12px;
+  }
+
+  table {
+    font-size: 14px;
+  }
+
+  table thead th,
+  table tbody td {
+    padding: 8px !important;
   }
 }
