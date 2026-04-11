@@ -12,7 +12,7 @@ declare global {
   }
 }
 
-const API_KEY = "3ed2868f45510ee4468f4209";
+const API_KEY = process.env.API_KEY_CURRENCY_EXCHANGE; // Make sure to set this in your .env file
 const BASE_URL = "https://api.exchangerate-api.com/v4/latest"; // replace with your preferred API
 
 // Currency to Country Code Mapping for Flag Display
@@ -43,7 +43,7 @@ const CURRENCY_TO_COUNTRY: Record<string, string> = {
   WST: "ws", XAF: "cm", XAG: "us", XAU: "us", XBA: "us", XBB: "us", XBC: "us",
   XBD: "us", XCD: "ag", XDR: "us", XOF: "bf", XPD: "us", XPF: "pf", XPT: "us",
   XSU: "us", XTS: "us", XUA: "us", XXX: "us", YER: "ye", ZAR: "za", ZMW: "zm",
-  ZWL: "zw", PHP: "ph"
+  ZWL: "zw"
 };
 
 const getFlagUrl = (currencyCode: string): string => {
@@ -99,7 +99,9 @@ export default function App() {
   const currencyOptions = Object.keys(rates);
 
   return (
+    
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+      <title>Currency Converter</title>
       {/* Main Converter Card */}
       <div className="converter-card">
         <h1 className="converter-title">💱 Currency Converter</h1>
@@ -176,7 +178,7 @@ export default function App() {
       {/* Currency Directory Table */}
       <div className="exchange-board-card" style={{ marginTop: '30px', maxWidth: '600px' }}>
         <h2 className="board-title">🌍 Currency Directory</h2>
-        <div style={{ overflowX: 'auto' }}>
+        <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '400px' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ borderBottom: '2px solid #667eea', backgroundColor: '#f5f7fa' }}>
@@ -214,6 +216,31 @@ export default function App() {
           </table>
         </div>
       </div>
+
+      {/* Footer */}
+      <footer style={{
+        marginTop: '60px',
+        paddingTop: '30px',
+        paddingBottom: '30px',
+        paddingLeft: '20px',
+        paddingRight: '20px',
+        borderTop: '2px solid #e0e0e0',
+        textAlign: 'center',
+        color: '#666',
+        fontSize: '14px',
+        maxWidth: '600px',
+        width: '100%',
+        backgroundColor: '#f9f9f9',
+        borderRadius: '8px',
+      }}>
+        <p style={{ marginBottom: '10px', lineHeight: '1.6' }}>
+          <strong>💱 Currency Converter</strong><br />
+          A real-time currency converter application that uses live exchange rates API in React.
+        </p>
+        <p style={{ marginBottom: '0', color: '#999', fontSize: '13px' }}>
+          Developed by PELEC202 Group 2 (S.Y 2025-2026)
+        </p>
+      </footer>
     </div>
   );
 }
